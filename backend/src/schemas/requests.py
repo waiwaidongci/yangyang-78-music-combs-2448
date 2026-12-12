@@ -43,3 +43,10 @@ class ReleaseInput(Input):
         if len(set(values)) != len(values):
             raise ValueError('交接动作有重复')
         return values
+
+
+class CheckoutInput(Input):
+    run_id: int = Field(gt=0)
+    station: str = Field(min_length=1, max_length=100)
+    request_id: str = Field(min_length=1, max_length=100)
+    sample_code: str = Field(min_length=1, max_length=64)

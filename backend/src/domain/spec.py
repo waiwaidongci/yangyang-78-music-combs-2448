@@ -24,6 +24,10 @@ FEATURE_RANGES = {
     "mount_distance_mm": (5.0, 150.0),
     "tuning_deviation_cents": (-150.0, 150.0),
 }
+# 量证按 0.001 mm 出数。登记值先归一到证书刻度，再做标准化与距离比较，
+# 这样毫米表与英寸表换算回来的同一个读数会得到同一组几何，不会因浮点尾差改换留样。
+LENGTH_FIELDS = ("tooth_pitch_mm", "base_thickness_mm", "mount_distance_mm")
+MEASUREMENT_DECIMALS = 3
 TOLERANCE_SETTINGS = (
     "pitch_tolerance_mm", "base_tolerance_mm", "mount_tolerance_mm", "tuning_tolerance_cents",
 )

@@ -18,5 +18,5 @@ def utc_now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-engine = create_engine(DSN, pool_pre_ping=True)
+engine = create_engine(DSN, pool_pre_ping=True, pool_size=10, max_overflow=20)
 Session = sessionmaker(engine, expire_on_commit=False)

@@ -4,6 +4,9 @@ from .data import matrix
 from .metric import distances
 from .spec import FEATURE_RANGES
 
+# 标准化距离小于该量级即视为并列，交给记录编号裁决，避免浮点尾差改换留样。
+TIE_EPSILON = 1e-9
+
 
 def assign(candidates, families, tolerance):
     items = []
@@ -22,7 +25,13 @@ def assign(candidates, families, tolerance):
         measured_distance = distances(
             family.scale.transform(np.asarray([comb.dimensions])), family.scale.transform(raw),
         )[0]
-        order = np.argsort(measured_distance, kind="stable")
+        # 距离并列（在证书刻度上等价）时按记录编号排列，保证同一几何在两次组批里
+        # 指向同一件留样，不受浮点尾差或留样到达顺序影响。
+        best = measured_distance.min()
+        order = sorted(
+            range(len(family.medoids)),
+            key=lambda index: (measured_distance[index] > best + TIE_EPSILON, family.medoids[index].key),
+        )
         qualifies = np.all(delta <= tolerance + 1e-9, axis=1)
         accepted = [index for index in order if qualifies[index]]
         selected_index = int(accepted[0] if accepted else order[0])

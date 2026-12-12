@@ -34,6 +34,7 @@ docker compose exec -T backend python -m scripts.seed_demo
 3. `POST /api/runs` 发送 `{"dataset_id":1,"settings":{}}`，轮询 `GET /api/runs/{id}`。结果包括 `metrics` 与含 `key`、`action` 的 `items`。直接结果下载为 `GET /api/runs/{id}/results.csv`。
 4. 以主管账号登录，`PUT /api/runs/{id}/review` 发送 `{"decision":"approved","note":"已核对留出样本与现场口径"}`。可用 `returned` 打回复核，重跑后再审。
 5. `PUT /api/runs/{id}/release` 发送 `{"recipient":"下一班执行组","actions":[]}`。空动作列表表示交接全部，也可以填入结果中的动作代码。在 `GET /api/runs/{id}/release.csv` 下载交接清单，`GET /api/audit` 查询审计。
+6. 领样：`POST /api/checkouts` 发送 `{"run_id":1,"station":"整盘台","request_id":"W-1","sample_code":"留样-甲"}`。返回 `status` 为 `granted`（带唯一 `ticket`）或 `waiting`（带占用的 `holder_station`）。同一 `station`+`request_id` 重试原样回放，不换归属、不多开交接单。`GET /api/checkouts/{id}` 查询，`PUT /api/checkouts/{id}/release` 一盘做完交回。
 
 本地开发可在 `backend/` 创建虚拟环境、安装 `requirements.txt`，设置指向已有数据库和 Redis 的 `DATABASE_URL`、`REDIS_URL`、`JWT_SECRET`，分别运行 `uvicorn src.main:app --reload` 和 `python -m src.worker`。初次启动由 ORM 建表。业务算法与种子在 `src/domain/`，权限与计算状态枚举在 `src/constants/enums.py`，请求验证在 `src/schemas/` 和 `src/services/validation.py`。路由按数据版本、计算、复核及交接分组。
 

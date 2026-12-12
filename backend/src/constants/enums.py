@@ -16,3 +16,9 @@ class RunStatus(StrEnum):
 class Decision(StrEnum):
     APPROVED = 'approved'
     RETURNED = 'returned'
+
+
+class CheckoutStatus(StrEnum):
+    GRANTED = 'granted'
+    WAITING = 'waiting'
+    RELEASED = 'released'

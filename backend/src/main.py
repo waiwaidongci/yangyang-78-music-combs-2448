@@ -4,6 +4,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from scripts.seed_demo import seed_data
 from src.config.runtime import SEED_DEMO
@@ -11,7 +12,7 @@ from src.domain.spec import TITLE
 from src.middlewares.headers import response_headers
 from src.middlewares.trace import trace_request
 from src.models.base import Base, engine
-from src.routes import datasets, project, releases, reviews, runs, session
+from src.routes import checkouts, datasets, project, releases, reviews, runs, session
 from src.services.errors import BusinessError
 
 logger = logging.getLogger('uvicorn.error')
@@ -25,6 +26,12 @@ async def lifespan(_app):
             logger.info('Demo data %s', seed_data())
         except Exception:
             logger.exception('Demo seed failed')
+    # 预先建立连接池里的连接，领样答复的首个请求不必等握手。
+    try:
+        with engine.connect() as connection:
+            connection.execute(text('SELECT 1'))
+    except Exception:
+        logger.exception('Connection warm-up failed')
     yield
 
 
@@ -33,7 +40,7 @@ app = FastAPI(title=TITLE, lifespan=lifespan, openapi_url='/api/openapi.json',
 app.middleware('http')(trace_request)
 app.middleware('http')(response_headers)
 
-for route in (project, session, datasets, runs, reviews, releases):
+for route in (project, session, datasets, runs, reviews, releases, checkouts):
     app.include_router(route.router)
 
 

@@ -3,7 +3,7 @@ from math import isfinite
 
 import numpy as np
 
-from .spec import FEATURE_RANGES, REQUIRED_GROUPS, SETTINGS
+from .spec import FEATURE_RANGES, LENGTH_FIELDS, MEASUREMENT_DECIMALS, REQUIRED_GROUPS, SETTINGS
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,12 @@ def quantity(value, field, minimum, maximum):
         or not minimum <= value <= maximum or not isfinite(value)
     ):
         raise ValueError(f"{field} 必须介于 {minimum} 和 {maximum} 之间")
-    return float(value)
+    value = float(value)
+    # 量证分辨率 0.001 mm：先把毫米读数钉在证书刻度，再参与任何几何比较。
+    # 英寸表换算回毫米时产生的尾差（如 1.11000032）因此与毫米表的 1.110 同一。
+    if field in LENGTH_FIELDS:
+        value = round(value, MEASUREMENT_DECIMALS)
+    return value
 
 
 def parameters(settings):
